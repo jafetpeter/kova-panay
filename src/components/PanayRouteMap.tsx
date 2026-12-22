@@ -4,8 +4,22 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { FLEET, formatPeso, PANAY_STOPS, type Vehicle } from '@/data/fleet';
+import {
+  buildElevationSvgPath,
+  interpolateElevation,
+} from '@/lib/routeTelemetry';
 
 gsap.registerPlugin(ScrollTrigger);
+
+const ELEV_W = 520;
+const ELEV_H = 48;
+const ELEV_PAD_Y = 6;
+const ELEVATION_PROFILE = buildElevationSvgPath(
+  PANAY_STOPS,
+  ELEV_W,
+  ELEV_H,
+  ELEV_PAD_Y
+);
 
 interface PanayRouteMapProps {
   onReserveRecommended: (vehicleId: number, pickupHubId: string) => void;
@@ -57,6 +71,9 @@ export default function PanayRouteMap({
   const sectionRef = useRef<HTMLElement>(null);
   const activePathRef = useRef<SVGPathElement>(null);
   const markerRef = useRef<SVGGElement>(null);
+  const elevLineRef = useRef<SVGLineElement>(null);
+  const elevDotRef = useRef<SVGCircleElement>(null);
+  const elevValRef = useRef<HTMLSpanElement>(null);
   const totalLenRef = useRef<number>(0);
   const currentFracRef = useRef<number>(0.5);
   const kmRef = useRef<HTMLElement>(null);
@@ -91,11 +108,39 @@ export default function PanayRouteMap({
     const activePath = activePathRef.current;
     const marker = markerRef.current;
     const totalLen = totalLenRef.current;
-    if (!activePath || !marker || totalLen <= 0) return;
-    const clamped = Math.max(0, Math.min(1, frac));
+    const clamped = Number.isFinite(frac) ? Math.max(0, Math.min(1, frac)) : 0;
     currentFracRef.current = clamped;
-    const pt = activePath.getPointAtLength(clamped * totalLen);
-    marker.setAttribute('transform', `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`);
+
+    if (activePath && marker && totalLen > 0) {
+      const pt = activePath.getPointAtLength(clamped * totalLen);
+      marker.setAttribute(
+        'transform',
+        `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`
+      );
+    }
+
+    const elev = interpolateElevation(clamped, PANAY_STOPS);
+    const ex = Number((clamped * ELEV_W).toFixed(1));
+    const usableH = Math.max(1, ELEV_H - ELEV_PAD_Y * 2);
+    const ey = Number(
+      (
+        ELEV_H -
+        ELEV_PAD_Y -
+        (elev / ELEVATION_PROFILE.maxElevation) * usableH
+      ).toFixed(1)
+    );
+
+    if (elevLineRef.current) {
+      elevLineRef.current.setAttribute('x1', String(ex));
+      elevLineRef.current.setAttribute('x2', String(ex));
+    }
+    if (elevDotRef.current) {
+      elevDotRef.current.setAttribute('cx', String(ex));
+      elevDotRef.current.setAttribute('cy', String(ey));
+    }
+    if (elevValRef.current) {
+      elevValRef.current.textContent = `${elev}m`;
+    }
   };
 
   // Scroll-drawn curved Panay highway from Iloilo Business Park -> Caticlan
@@ -393,6 +438,71 @@ export default function PanayRouteMap({
                 );
               })}
             </svg>
+
+            {/* Synchronized Panay Elevation Profile & Road-Surface Telemetry */}
+            <div className="mt-3 border-t border-[var(--rule)] pt-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-2 text-[11px] font-bold uppercase tracking-[0.1em]">
+                <span className="text-[#151513]">
+                  Elevation Profile ·{' '}
+                  <span
+                    ref={elevValRef}
+                    className="tabular-nums text-[#C84B24]"
+                  >
+                    {stop.elevationM}m
+                  </span>
+                </span>
+                <span className="text-[#5C5951]">
+                  {stop.routeTag} · {stop.roadNote}
+                </span>
+              </div>
+              <svg
+                viewBox={`0 0 ${ELEV_W} ${ELEV_H}`}
+                aria-hidden="true"
+                className="mt-1.5 block h-[44px] w-full overflow-visible"
+              >
+                <path
+                  d={ELEVATION_PROFILE.areaPath}
+                  fill="#C84B24"
+                  fillOpacity="0.1"
+                />
+                <path
+                  d={ELEVATION_PROFILE.linePath}
+                  fill="none"
+                  stroke="#C84B24"
+                  strokeWidth="1.5"
+                  strokeLinejoin="round"
+                />
+                {ELEVATION_PROFILE.points.map((pt, i) => (
+                  <circle
+                    key={PANAY_STOPS[i]?.id ?? i}
+                    cx={pt.x}
+                    cy={pt.y}
+                    r="2"
+                    fill="#151513"
+                    fillOpacity="0.35"
+                  />
+                ))}
+                <line
+                  ref={elevLineRef}
+                  x1={ELEVATION_PROFILE.points[3]?.x ?? ELEV_W * 0.5}
+                  y1={2}
+                  x2={ELEVATION_PROFILE.points[3]?.x ?? ELEV_W * 0.5}
+                  y2={ELEV_H}
+                  stroke="#C84B24"
+                  strokeWidth="1"
+                  strokeDasharray="2 2"
+                />
+                <circle
+                  ref={elevDotRef}
+                  cx={ELEVATION_PROFILE.points[3]?.x ?? ELEV_W * 0.5}
+                  cy={ELEVATION_PROFILE.points[3]?.y ?? ELEV_H - ELEV_PAD_Y}
+                  r="3.5"
+                  fill="#EAE6DE"
+                  stroke="#C84B24"
+                  strokeWidth="2"
+                />
+              </svg>
+            </div>
           </div>
 
           {/* Live Route Readout & Recommended Car (Zero Dropdowns) */}

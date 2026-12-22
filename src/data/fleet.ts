@@ -60,6 +60,9 @@ export interface PanayStop {
   labelY: number;
   textAnchor?: 'start' | 'middle' | 'end';
   pickupHubId: string;
+  elevationM: number;
+  roadNote: string;
+  routeTag: string;
 }
 
 export interface CuratedDrive {
@@ -340,6 +343,9 @@ export const PANAY_STOPS: PanayStop[] = [
     labelX: 346,
     labelY: 338,
     pickupHubId: 'ibp',
+    elevationM: 6,
+    roadNote: 'Megaworld Boulevard · Flat City Grid',
+    routeTag: 'ILO',
   },
   {
     id: 'ilo',
@@ -352,6 +358,9 @@ export const PANAY_STOPS: PanayStop[] = [
     labelX: 312,
     labelY: 295,
     pickupHubId: 'ilo-airport',
+    elevationM: 24,
+    roadNote: 'Cabatuan Bypass · Smooth Concrete',
+    routeTag: 'CAB',
   },
   {
     id: 'pas',
@@ -364,6 +373,9 @@ export const PANAY_STOPS: PanayStop[] = [
     labelX: 300,
     labelY: 230,
     pickupHubId: 'ilo-airport',
+    elevationM: 138,
+    roadNote: 'Passi–Sigma Rolling Hills · Inland Highway',
+    routeTag: 'PAS',
   },
   {
     id: 'rox',
@@ -376,6 +388,9 @@ export const PANAY_STOPS: PanayStop[] = [
     labelX: 358,
     labelY: 138,
     pickupHubId: 'roxas',
+    elevationM: 12,
+    roadNote: 'Baybay Coastal Flat · Roxas Seafood Run',
+    routeTag: 'ROX',
   },
   {
     id: 'kal',
@@ -389,6 +404,9 @@ export const PANAY_STOPS: PanayStop[] = [
     labelY: 94,
     textAnchor: 'middle',
     pickupHubId: 'caticlan',
+    elevationM: 18,
+    roadNote: 'Aklan River Valley · Wide Provincial Road',
+    routeTag: 'KLO',
   },
   {
     id: 'cat',
@@ -401,6 +419,9 @@ export const PANAY_STOPS: PanayStop[] = [
     labelX: 142,
     labelY: 64,
     pickupHubId: 'caticlan',
+    elevationM: 44,
+    roadNote: 'Nabas Coastal Curves → Boracay Ferry Port',
+    routeTag: 'MPH',
   },
 ];
 
