@@ -13,6 +13,8 @@ import {
   PICKUP_HUBS,
   type SavedPass,
 } from '@/data/fleet';
+import { downloadPassPng } from '@/lib/renderPassImage';
+import KeyPassCard from './KeyPassCard';
 
 interface BookingSheetProps {
   isOpen: boolean;
@@ -334,6 +336,16 @@ export default function BookingSheet({
     }
   };
 
+  const handleDownloadPng = async () => {
+    if (!confirmedPass) return;
+    const ok = await downloadPassPng(confirmedPass);
+    setCopyStatus(
+      ok
+        ? `Saved KOVA-Pass-${confirmedPass.code}.png to your device.`
+        : 'Could not generate PNG image in this browser.'
+    );
+  };
+
   const handleReset = () => {
     setConfirmedPass(null);
     setCopyStatus('');
@@ -631,40 +643,24 @@ export default function BookingSheet({
               </div>
             </div>
           ) : (
-            <div className="flex flex-col gap-3.5">
-              <p className="text-[11.5px] font-bold uppercase tracking-[0.12em] text-[#5C5951]">
-                Reservation Pass · Saved Locally
-              </p>
-              <div className="font-display text-[44px] font-bold leading-none text-[#C84B24]">
-                {confirmedPass.code}
+            <div className="flex flex-col gap-4">
+              <KeyPassCard pass={confirmedPass} />
+              <div className="flex flex-col gap-2.5">
+                <button
+                  type="button"
+                  onClick={handleDownloadPng}
+                  className="cursor-pointer bg-[#151513] py-3.5 text-[12.5px] font-bold uppercase tracking-[0.08em] text-[#EAE6DE] transition-colors hover:bg-[#C84B24] hover:text-white"
+                >
+                  Save Pass PNG
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCopy}
+                  className="cursor-pointer bg-[#C84B24] py-3.5 text-[12.5px] font-bold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#A53B1A]"
+                >
+                  Copy Summary for Viber / Messenger
+                </button>
               </div>
-              <div className="border-t-[1.5px] border-b border-[#151513] py-3.5 text-[14px] leading-[1.65]">
-                <strong>{confirmedPass.vehicleName}</strong> ·{' '}
-                {confirmedPass.mode}
-                <br />
-                {confirmedPass.guestName}
-                <br />
-                {confirmedPass.startDate} → {confirmedPass.endDate} (
-                {confirmedPass.days} day{confirmedPass.days > 1 ? 's' : ''})
-                <br />
-                Handoff: <strong>{confirmedPass.hubName}</strong>
-                {confirmedPass.flightNote && (
-                  <>
-                    <br />
-                    Pin: {confirmedPass.flightNote}
-                  </>
-                )}
-                <br />
-                Trip Total: <strong>{formatPeso(confirmedPass.total)}</strong> +{' '}
-                {formatPeso(confirmedPass.deposit)} refundable deposit
-              </div>
-              <button
-                type="button"
-                onClick={handleCopy}
-                className="cursor-pointer bg-[#C84B24] py-3.5 text-[12.5px] font-bold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#A53B1A]"
-              >
-                Copy Summary for Viber / Messenger
-              </button>
               {copyStatus && (
                 <p className="text-center text-[12.5px] font-bold text-[#C84B24]">
                   {copyStatus}

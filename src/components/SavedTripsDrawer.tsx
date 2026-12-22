@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { formatPeso, type SavedPass } from '@/data/fleet';
+import { downloadPassPng } from '@/lib/renderPassImage';
 
 interface SavedTripsDrawerProps {
   isOpen: boolean;
@@ -19,6 +20,7 @@ export default function SavedTripsDrawer({
   onClearAll,
 }: SavedTripsDrawerProps) {
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
+  const [savedPngCode, setSavedPngCode] = useState<string | null>(null);
   const drawerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -72,6 +74,14 @@ export default function SavedTripsDrawer({
       window.setTimeout(() => setCopiedCode(null), 2200);
     } catch {
       setCopiedCode(null);
+    }
+  };
+
+  const savePng = async (pass: SavedPass) => {
+    const ok = await downloadPassPng(pass);
+    if (ok) {
+      setSavedPngCode(pass.code);
+      window.setTimeout(() => setSavedPngCode(null), 2200);
     }
   };
 
@@ -135,7 +145,14 @@ export default function SavedTripsDrawer({
                   <br />
                   <span className="text-[#5C5951]">{pass.hubName}</span>
                 </p>
-                <div className="mt-3 flex items-center gap-4">
+                <div className="mt-3 flex flex-wrap items-center gap-4">
+                  <button
+                    type="button"
+                    onClick={() => savePng(pass)}
+                    className="cursor-pointer border-b-[1.5px] border-[#151513] py-2 text-[12px] font-bold uppercase tracking-[0.06em] text-[#151513] hover:border-[#C84B24] hover:text-[#C84B24]"
+                  >
+                    {savedPngCode === pass.code ? 'Saved!' : 'Save PNG'}
+                  </button>
                   <button
                     type="button"
                     onClick={() => copyPass(pass)}
