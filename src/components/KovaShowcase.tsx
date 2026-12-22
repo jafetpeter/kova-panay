@@ -13,12 +13,8 @@ import Navbar from './Navbar';
 import HeroStage from './HeroStage';
 import BrandManifesto from './BrandManifesto';
 import FleetCatalog from './FleetCatalog';
-import CuratedDrives from './CuratedDrives';
 import PanayRouteMap from './PanayRouteMap';
-import DriveModes from './DriveModes';
-import IncludedLedger from './IncludedLedger';
-import RentalFaq from './RentalFaq';
-import PanayNotes from './PanayNotes';
+import DriveAndRates from './DriveAndRates';
 import ClosingBookend from './ClosingBookend';
 import BookingSheet from './BookingSheet';
 import SavedTripsDrawer from './SavedTripsDrawer';
@@ -194,31 +190,19 @@ export default function KovaShowcase() {
         {/* Act 2: Alternating 6-Car Editorial Panay Fleet */}
         <FleetCatalog onReserve={(id) => openBooking(id)} />
 
-        {/* Act 3: Curated Panay Drives Roadbook */}
-        <CuratedDrives
-          onSelectDrive={(vehicleId, nextHubId, recommendDriver) =>
-            openBooking(vehicleId, nextHubId, Boolean(recommendDriver))
-          }
-        />
-
-        {/* Act 4: Scroll-Drawn Panay Route Map */}
+        {/* Act 3: Scroll-Drawn Panay Route Map + Elevation & Road Telemetry */}
         <PanayRouteMap
           onReserveRecommended={(vehicleId, nextHubId) =>
             openBooking(vehicleId, nextHubId)
           }
         />
 
-        {/* Act 5: Mid-Page Dark Obsidian Room — Self-Drive vs. Local Driver */}
-        <DriveModes
+        {/* Act 4: Compact Dark Obsidian Band — Drive Modes, Included, PHP Ledger & FAQ */}
+        <DriveAndRates
           onReserveMode={(withDriver) => openBooking(0, undefined, withDriver)}
         />
 
-        {/* Act 6: Unified 3-Step Handoff + Included Benefits & Rate Ledger */}
-        <IncludedLedger />
-
-        {/* Act 7: FAQ, Traveler Notes & Dark Closing Bookend */}
-        <RentalFaq />
-        <PanayNotes />
+        {/* Act 5: Dark Closing Bookend */}
         <ClosingBookend onStartReserve={() => openBooking(0)} />
       </main>
 

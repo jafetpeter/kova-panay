@@ -499,27 +499,6 @@ export const RATE_LEDGER = [
   { label: 'Refundable Security Deposit', value: '₱3,000 at handoff' },
 ];
 
-export const PANAY_NOTES = [
-  {
-    quote:
-      '“Landed at Cabatuan at 6 AM and the Rush GR-S was already parked outside Arrivals. Drove the whole family to Roxas City for seafood lunch with zero hassle.”',
-    author: 'Miguel Tan',
-    trip: 'Iloilo → Roxas City · 4 days',
-  },
-  {
-    quote:
-      '“First time renting a BYD Seal outside Manila. Effortless along Coastal Road and Iloilo Business Park—saved us nearly ₱1,800 on fuel over the week.”',
-    author: 'Clarissa Lim',
-    trip: 'Mandurriao · 7 days',
-  },
-  {
-    quote:
-      '“Booked the Fortuner with a local driver straight to Caticlan Jetty Port. Clean cabin, punctual handoff, and crystal-clear PHP breakdown.”',
-    author: 'Andrei Navarro',
-    trip: 'Iloilo → Caticlan · 3 days',
-  },
-];
-
 export const RENTAL_FAQS = [
   {
     question: 'What documents do I need for self-drive in Panay?',

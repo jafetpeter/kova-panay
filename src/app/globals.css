@@ -42,7 +42,8 @@ body {
 
 #fleet,
 #route,
-#promise,
+#modes,
+#rates,
 #faq {
   scroll-margin-top: 68px;
 }

@@ -114,9 +114,6 @@ export default function ClosingBookend({
             <a href="#fleet" className="transition-colors hover:text-[#EAE6DE]">
               Fleet
             </a>
-            <a href="#drives" className="transition-colors hover:text-[#EAE6DE]">
-              Drives
-            </a>
             <a href="#route" className="transition-colors hover:text-[#EAE6DE]">
               Panay Map
             </a>

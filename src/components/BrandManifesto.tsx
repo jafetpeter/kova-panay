@@ -66,7 +66,7 @@ export default function BrandManifesto() {
   return (
     <section
       ref={sectionRef}
-      className="mx-auto max-w-[1440px] border-t border-[var(--rule)] bg-[#EAE6DE] px-[clamp(18px,4vw,52px)] py-[clamp(64px,9vw,132px)]"
+      className="mx-auto max-w-[1440px] border-t border-[var(--rule)] bg-[#EAE6DE] px-[clamp(18px,4vw,52px)] py-[clamp(48px,6.5vw,88px)]"
     >
       <p className="mb-6 text-[11.5px] font-bold uppercase tracking-[0.16em] text-[#C84B24]">
         KOVA · Western Visayas
