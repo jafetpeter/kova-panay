@@ -1,26 +1,309 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-display), "Space Grotesk", sans-serif;
+  --font-body: var(--font-body), "DM Sans", sans-serif;
+  --font-sans: var(--font-body), "DM Sans", sans-serif;
+  --font-editorial: var(--font-editorial), "Instrument Serif", Georgia, serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  --bg: #EAE6DE;
+  --bg-alt: #E2DDD3;
+  --surface-lit: #F4F1EA;
+  --ink: #151513;
+  --muted: #5C5951;
+  --rule: rgba(21, 21, 19, 0.14);
+  --rule-dark: rgba(234, 230, 222, 0.16);
+  --accent: #C84B24;
+  --accent-dark: #A53B1A;
+  --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--bg);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.5;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+#fleet,
+#route,
+#promise,
+#faq {
+  scroll-margin-top: 68px;
+}
+
+/* Pre-paint hide for intro curtain on repeat visits/refreshes (eliminates orange blip) */
+html[data-intro-seen="1"] .intro-curtain {
+  display: none !important;
+}
+
+/* Subtle 2.8% SVG film grain overlay for editorial materiality */
+.film-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+  opacity: 0.028;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.font-editorial {
+  font-family: var(--font-editorial), "Instrument Serif", Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: -0.005em;
+}
+
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spin-slow {
+  animation: spin-slow 38s linear infinite;
+}
+
+/* Masked display text line reveal helper */
+.mask-line {
+  overflow: hidden;
+  display: block;
+}
+
+.mask-line > span {
+  display: inline-block;
+  will-change: transform;
+}
+
+/* Hide scrollbar utility for horizontal mobile snap rails */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   Verified Seamless Studio Blend & 4-Edge Feather Masks
+   CRITICAL: Keep mix-blend-mode on the NON-ISOLATED wrapper, and keep img
+   at width: auto / height: auto so the mask tightly wraps the JPEG pixels.
+   -------------------------------------------------------------------------- */
+
+.studio-blend-light {
+  mix-blend-mode: multiply;
+}
+
+.studio-blend-light img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: brightness(1.18) contrast(1.1);
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, black 15%, black 85%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, black 27%, black 89%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0%, black 15%, black 85%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, black 27%, black 89%, transparent 100%);
+  mask-composite: intersect;
+}
+
+.studio-blend-dark {
+  mix-blend-mode: lighten;
+}
+
+.studio-blend-dark img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: contrast(1.14) brightness(0.95);
+  -webkit-mask-image: radial-gradient(ellipse 84% 72% at 50% 56%, black 48%, transparent 100%);
+  mask-image: radial-gradient(ellipse 84% 72% at 50% 56%, black 48%, transparent 100%);
+}
+
+.studio-blend-catalog {
+  mix-blend-mode: multiply;
+}
+
+.studio-blend-catalog img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: brightness(1.2) contrast(1.12);
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, black 16%, black 84%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, black 30%, black 88%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0%, black 16%, black 84%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, black 30%, black 88%, transparent 100%);
+  mask-composite: intersect;
+}
+
+.studio-blend-zenix img {
+  filter: brightness(1.31) contrast(1.18);
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, black 20%, black 80%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, black 35%, black 88%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0%, black 20%, black 80%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, black 35%, black 88%, transparent 100%);
+  mask-composite: intersect;
+}
+
+/* Subtle parallax container for unobstructed editorial cabin photos */
+.editorial-cabin-frame {
+  overflow: hidden;
+}
+
+.editorial-cabin-frame img {
+  will-change: transform;
+}
+
+/* Panay SVG Pin Styling */
+.pin-group {
+  cursor: pointer;
+  outline: none;
+}
+
+.pin-ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.pin-dot {
+  fill: var(--bg);
+  stroke: var(--ink);
+  stroke-width: 2;
+  transition: fill 0.25s ease, stroke 0.25s ease;
+}
+
+.pin-group:hover .pin-dot,
+.pin-group:focus-visible .pin-dot {
+  stroke: var(--accent);
+}
+
+.pin-group.is-endpoint .pin-dot {
+  fill: var(--accent);
+  stroke: var(--surface-lit);
+  stroke-width: 2.5;
+}
+
+.pin-group.is-endpoint .pin-ring {
+  opacity: 0.78;
+}
+
+.pin-label {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--ink);
+  transition: fill 0.25s ease;
+}
+
+.pin-group.is-endpoint .pin-label {
+  fill: var(--accent);
+  font-weight: 700;
+}
+
+/* FAQ Accordion Grid Reveal */
+.faq-answer-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.42s var(--ease-editorial);
+}
+
+.faq-item[data-open="true"] .faq-answer-wrap {
+  grid-template-rows: 1fr;
+}
+
+.faq-answer-inner {
+  overflow: hidden;
+}
+
+.faq-plus {
+  transition: transform 0.35s var(--ease-editorial), color 0.25s ease;
+}
+
+.faq-item[data-open="true"] .faq-plus {
+  transform: rotate(45deg);
+  color: var(--accent);
+}
+
+/* Subtle native focus outlines for keyboard accessibility */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.pin-group:focus-visible {
+  outline: none;
+}
+
+.pin-group:focus-visible .pin-ring {
+  opacity: 1;
+  stroke-dasharray: 3 3;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.65;
+}
+
+@media (max-width: 767px) {
+  body.has-mobile-bar {
+    padding-bottom: 68px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .spin-slow {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

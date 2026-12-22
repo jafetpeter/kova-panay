@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# KOVA Panay — Modern Car Rental Showcase
 
-## Getting Started
+Portfolio-grade editorial car rental frontend focused on **Western Visayas / Panay Island, Philippines** — covering Iloilo International Airport (Cabatuan), Iloilo Business Park (Megaworld), Passi, Roxas City / Capiz, Kalibo, and Caticlan Jetty Port, with transparent **PHP (`₱`)** pricing.
 
-First, run the development server:
+## Highlights
+
+- **Fast Pre-Paint Curtain Reveal:** Once-per-session terracotta wordmark intro curtain that skips cleanly with zero refresh blip on repeat visits or `prefers-reduced-motion`.
+- **Full-Bleed Golden-Hour Panay Coastal Hero:** Editorial opening brand hero (*"Drive Panay Unhurried."*) with slow cinematic settle, subtle scroll parallax, transparent-to-limestone adaptive header, and thumb-native CTAs (`Reserve a Car →` · `Explore 6 Vehicles ↓`).
+- **Scroll-Lit Brand Manifesto:** Words smoothly illuminate as you scroll from the Hero into the fleet.
+- **6-Car Alternating Editorial Fleet:** Zero mid-car wipes — unobstructed studio exterior + full Philippine left-hand-drive cabin on desktop with lightbox unveils, and a horizontal snap-swipe deck on phones.
+- **Curated Panay Drives & Scroll-Drawn Route Map:** 4 real itineraries plus a scroll-drawn terracotta SVG highway from `Iloilo City` to `Caticlan Jetty Port` (all 6 pins remain tappable).
+- **Mid-Page Dark Obsidian Room & Tightened Lower Half:** Dramatic `#0F1012` `Your Way To Drive` interlude (Self-Drive vs. Local Panay Driver `+₱1,200/d`), unified 3-step handoff inside `Included & Rates`, FAQ accordion, Panay notes, and closing bookend with Cabatuan Arrival Desk hours and rotating circular `K.` seal.
+- **Optimized WebP Assets & OpenGraph Card:** All 14 photography assets served as compressed WebP + built-in `/opengraph-image` social preview card.
+
+## Fleet (6 Verified Panay Vehicles)
+
+- **BYD Seal** (`Electric`, 5 seats, 570 km range) — `₱4,500/day`
+- **Toyota Rush GR-S** (`7-Seater`, 1.5L Dual VVT-i) — `₱2,900/day`
+- **Toyota Fortuner LTD** (`SUV`, 7 seats, 2.8L Turbo Diesel) — `₱4,800/day`
+- **Toyota Vios G** (`City`, 5 seats, CVT) — `₱1,950/day`
+- **Toyota Innova Zenix Hybrid** (`Hybrid MPV`, 7 seats, captain chairs, 2.0L Hybrid) — `₱3,800/day`
+- **Mitsubishi Xpander Cross** (`7-Seater`, 1.5L, 225mm clearance) — `₱2,750/day`
+
+## Local Development
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Quality Checks
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npx tsc --noEmit
+npm run lint
+npm run build
+```
 
-## Learn More
+## Publishing Notes
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Ready to deploy on **Vercel** (`next build` produces a clean static bundle with zero external backend required). Reservation passes are saved locally in the browser and structured in `src/data/fleet.ts` for easy future Supabase integration.
