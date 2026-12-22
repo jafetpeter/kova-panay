@@ -51,7 +51,9 @@ export default function Navbar({
         <button
           type="button"
           onClick={onOpenReserve}
-          className="cursor-pointer px-5 py-[9px] text-[12px] font-bold uppercase tracking-[0.08em] transition-colors duration-250 hover:bg-[#C84B24] hover:text-white"
+          className={`cursor-pointer px-5 py-[9px] text-[12px] font-bold uppercase tracking-[0.08em] transition-colors duration-250 hover:bg-[#C84B24] hover:text-white ${
+            !isHeroInView ? 'hidden md:inline-block' : ''
+          }`}
           style={{
             backgroundColor: isHeroInView ? '#F4F1EA' : '#151513',
             color: isHeroInView ? '#151513' : '#EAE6DE',
