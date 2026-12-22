@@ -157,7 +157,7 @@ export default function HeroStage({
               </button>
               <a
                 href="#fleet"
-                className="border-b-[1.5px] border-[#F4F1EA]/70 pb-1 text-[12px] font-bold uppercase tracking-[0.1em] text-[#F4F1EA] transition-colors hover:border-[#E05A2B] hover:text-[#E05A2B]"
+                className="inline-flex min-h-[44px] items-center border-b-[1.5px] border-[#F4F1EA]/70 pb-1 text-[12px] font-bold uppercase tracking-[0.1em] text-[#F4F1EA] transition-colors hover:border-[#E05A2B] hover:text-[#E05A2B]"
               >
                 Explore 6 Vehicles ↓
               </a>

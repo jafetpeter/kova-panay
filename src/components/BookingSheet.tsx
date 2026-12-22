@@ -80,14 +80,49 @@ export default function BookingSheet({
     hubFee: hub.fee,
   });
 
-  // Escape key closes sheet
+  // Escape key closes sheet + basic Tab focus trap + restore previous focus on close
   useEffect(() => {
     if (!isOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+    const prevFocused = document.activeElement as HTMLElement | null;
+    const sheetEl = sheetRef.current;
+
+    const getFocusable = () => {
+      if (!sheetEl) return [];
+      return Array.from(
+        sheetEl.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((el) => el.offsetParent !== null);
     };
+
+    const initialFocusables = getFocusable();
+    initialFocusables[0]?.focus({ preventScroll: true });
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+        return;
+      }
+      if (e.key === 'Tab') {
+        const items = getFocusable();
+        if (items.length === 0) return;
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      prevFocused?.focus?.({ preventScroll: true });
+    };
   }, [isOpen, onClose]);
 
   // React-pure FLIP car arrival
@@ -400,7 +435,7 @@ export default function BookingSheet({
                   id="d-vehicle"
                   value={vehicleId}
                   onChange={(e) => onChangeVehicle(Number(e.target.value))}
-                  className="w-full border-b-[1.5px] border-[var(--rule)] bg-transparent py-2 text-[14.5px] font-semibold outline-none focus:border-[#C84B24]"
+                  className="w-full border-b-[1.5px] border-[var(--rule)] bg-transparent py-2 text-[14.5px] font-semibold focus:border-[#C84B24]"
                 >
                   {FLEET.map((item) => (
                     <option key={item.id} value={item.id}>
@@ -421,7 +456,7 @@ export default function BookingSheet({
                   id="d-hub"
                   value={hubId}
                   onChange={(e) => onChangeHub(e.target.value)}
-                  className="w-full border-b-[1.5px] border-[var(--rule)] bg-transparent py-2 text-[14.5px] font-semibold outline-none focus:border-[#C84B24]"
+                  className="w-full border-b-[1.5px] border-[var(--rule)] bg-transparent py-2 text-[14.5px] font-semibold focus:border-[#C84B24]"
                 >
                   {PICKUP_HUBS.map((item) => (
                     <option key={item.id} value={item.id}>
@@ -450,7 +485,7 @@ export default function BookingSheet({
                         onChangeEnd(addDaysToIso(val, 1));
                       }
                     }}
-                    className="w-full border-b-[1.5px] border-[var(--rule)] bg-transparent py-2 text-[14px] font-semibold outline-none focus:border-[#C84B24]"
+                    className="w-full border-b-[1.5px] border-[var(--rule)] bg-transparent py-2 text-[14px] font-semibold focus:border-[#C84B24]"
                   />
                 </div>
                 <div>
@@ -466,7 +501,7 @@ export default function BookingSheet({
                     value={endDate}
                     min={startDate ? addDaysToIso(startDate, 1) : undefined}
                     onChange={(e) => onChangeEnd(e.target.value)}
-                    className="w-full border-b-[1.5px] border-[var(--rule)] bg-transparent py-2 text-[14px] font-semibold outline-none focus:border-[#C84B24]"
+                    className="w-full border-b-[1.5px] border-[var(--rule)] bg-transparent py-2 text-[14px] font-semibold focus:border-[#C84B24]"
                   />
                 </div>
               </div>
@@ -527,7 +562,7 @@ export default function BookingSheet({
                     value={guestName}
                     onChange={(e) => setGuestName(e.target.value)}
                     placeholder="e.g. Rafael Lim"
-                    className="w-full border-b-[1.5px] border-[var(--rule)] bg-transparent py-2 text-[14.5px] outline-none placeholder:text-[#5C5951]/60 focus:border-[#C84B24]"
+                    className="w-full border-b-[1.5px] border-[var(--rule)] bg-transparent py-2 text-[14.5px] placeholder:text-[#5C5951]/60 focus:border-[#C84B24]"
                   />
                 </div>
                 <div>
@@ -543,7 +578,7 @@ export default function BookingSheet({
                     value={flightNote}
                     onChange={(e) => setFlightNote(e.target.value)}
                     placeholder="e.g. 5J 451 / Richmonde"
-                    className="w-full border-b-[1.5px] border-[var(--rule)] bg-transparent py-2 text-[14.5px] outline-none placeholder:text-[#5C5951]/60 focus:border-[#C84B24]"
+                    className="w-full border-b-[1.5px] border-[var(--rule)] bg-transparent py-2 text-[14.5px] placeholder:text-[#5C5951]/60 focus:border-[#C84B24]"
                   />
                 </div>
               </div>

@@ -145,6 +145,12 @@ export default function KovaShowcase() {
 
   return (
     <>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[300] focus:bg-[#151513] focus:px-4 focus:py-2.5 focus:text-[12px] focus:font-bold focus:uppercase focus:tracking-[0.08em] focus:text-[#F4F1EA]"
+      >
+        Skip to main content
+      </a>
       <div className="film-grain" aria-hidden="true" />
       <IntroCurtain onComplete={handleIntroComplete} />
 
@@ -158,7 +164,7 @@ export default function KovaShowcase() {
         onOpenReserve={() => openBooking(0)}
       />
 
-      <main className="bg-[#EAE6DE] text-[#151513]">
+      <main id="main-content" className="bg-[#EAE6DE] text-[#151513]">
         {/* Act 1: Full-Bleed Golden-Hour Panay Coastal Opening Hero */}
         <HeroStage
           introDone={introDone}

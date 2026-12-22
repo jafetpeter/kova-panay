@@ -183,7 +183,7 @@ export default function FleetCatalog({ onReserve }: FleetCatalogProps) {
                 <img
                   src={car.catalogImage}
                   alt={`${car.name} side profile`}
-                  loading={idx < 2 ? 'eager' : 'lazy'}
+                  loading="lazy"
                   decoding="async"
                   className="transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
                 />
@@ -208,7 +208,7 @@ export default function FleetCatalog({ onReserve }: FleetCatalogProps) {
                     }}
                     src={car.cabinImage}
                     alt={`${car.name} interior cabin`}
-                    loading={idx < 2 ? 'eager' : 'lazy'}
+                    loading="lazy"
                     decoding="async"
                     className="block h-full w-full scale-[1.12] object-cover object-center"
                   />

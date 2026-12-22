@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { formatPeso, type SavedPass } from '@/data/fleet';
 
 interface SavedTripsDrawerProps {
@@ -19,14 +19,48 @@ export default function SavedTripsDrawer({
   onClearAll,
 }: SavedTripsDrawerProps) {
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
+  const drawerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     if (!isOpen) return;
+    const prevFocused = document.activeElement as HTMLElement | null;
+    const drawerEl = drawerRef.current;
+
+    const getFocusable = () => {
+      if (!drawerEl) return [];
+      return Array.from(
+        drawerEl.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((el) => el.offsetParent !== null);
+    };
+
+    getFocusable()[0]?.focus({ preventScroll: true });
+
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        onClose();
+        return;
+      }
+      if (e.key === 'Tab') {
+        const items = getFocusable();
+        if (items.length === 0) return;
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      prevFocused?.focus?.({ preventScroll: true });
+    };
   }, [isOpen, onClose]);
 
   if (!isOpen) return null;
@@ -49,6 +83,7 @@ export default function SavedTripsDrawer({
         aria-hidden="true"
       />
       <aside
+        ref={drawerRef}
         role="dialog"
         aria-modal="true"
         aria-label="Saved reservation passes"
@@ -104,7 +139,7 @@ export default function SavedTripsDrawer({
                   <button
                     type="button"
                     onClick={() => copyPass(pass)}
-                    className="cursor-pointer border-b-[1.5px] border-[#C84B24] pb-0.5 text-[12px] font-bold uppercase tracking-[0.06em] text-[#C84B24]"
+                    className="cursor-pointer border-b-[1.5px] border-[#C84B24] py-2 text-[12px] font-bold uppercase tracking-[0.06em] text-[#C84B24]"
                   >
                     {copiedCode === pass.code
                       ? 'Copied!'
@@ -113,7 +148,7 @@ export default function SavedTripsDrawer({
                   <button
                     type="button"
                     onClick={() => onDelete(pass.code)}
-                    className="cursor-pointer text-[12px] text-[#5C5951] hover:text-[#151513]"
+                    className="cursor-pointer py-2 text-[12px] text-[#5C5951] hover:text-[#151513]"
                   >
                     Remove
                   </button>
