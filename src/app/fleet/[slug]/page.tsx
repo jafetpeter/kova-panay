@@ -1,3 +1,4 @@
+import { ViewTransition } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { FLEET, formatPeso } from '@/data/fleet';
@@ -45,5 +46,21 @@ export default async function FleetVehiclePage({
     notFound();
   }
 
-  return <VehicleDossier vehicleId={car.id} />;
+  return (
+    <ViewTransition
+      enter={{
+        'nav-forward': 'nav-forward',
+        'nav-back': 'nav-back',
+        default: 'none',
+      }}
+      exit={{
+        'nav-forward': 'nav-forward',
+        'nav-back': 'nav-back',
+        default: 'none',
+      }}
+      default="none"
+    >
+      <VehicleDossier vehicleId={car.id} />
+    </ViewTransition>
+  );
 }

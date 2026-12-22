@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { ViewTransition, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -163,6 +163,7 @@ export default function FleetCatalog({ onReserve }: FleetCatalogProps) {
               {/* Exterior Studio Profile (Alternates left/right on desktop for magazine rhythm) */}
               <Link
                 href={`/fleet/${car.slug}`}
+                transitionTypes={['nav-forward']}
                 aria-label={`Inspect ${car.name} dossier`}
                 className={`studio-blend-catalog flex aspect-[16/9] items-center justify-center md:col-span-7 ${
                   isEven ? 'md:order-2 md:pl-4' : 'md:order-1 md:pr-4'
@@ -190,27 +191,34 @@ export default function FleetCatalog({ onReserve }: FleetCatalogProps) {
               >
                 <Link
                   href={`/fleet/${car.slug}`}
+                  transitionTypes={['nav-forward']}
                   aria-label={`View ${car.name} interior cabin and specs`}
                   className="block"
                 >
-                  <div
-                    ref={(el) => {
-                      cabinFrameRefs.current[idx] = el;
-                    }}
-                    className="editorial-cabin-frame aspect-[16/10] w-full bg-[#1C1B19]"
+                  <ViewTransition
+                    name={`cabin-${car.slug}`}
+                    share="morph"
+                    default="none"
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
+                    <div
                       ref={(el) => {
-                        cabinImgRefs.current[idx] = el;
+                        cabinFrameRefs.current[idx] = el;
                       }}
-                      src={car.cabinImage}
-                      alt={`${car.name} interior cabin`}
-                      loading="lazy"
-                      decoding="async"
-                      className="block h-full w-full scale-[1.12] object-cover object-center"
-                    />
-                  </div>
+                      className="editorial-cabin-frame aspect-[16/10] w-full bg-[#1C1B19]"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        ref={(el) => {
+                          cabinImgRefs.current[idx] = el;
+                        }}
+                        src={car.cabinImage}
+                        alt={`${car.name} interior cabin`}
+                        loading="lazy"
+                        decoding="async"
+                        className="block h-full w-full scale-[1.12] object-cover object-center"
+                      />
+                    </div>
+                  </ViewTransition>
                 </Link>
 
                 <div className="relative">
@@ -234,7 +242,12 @@ export default function FleetCatalog({ onReserve }: FleetCatalogProps) {
                   </div>
 
                   <h3 className="relative mt-1 font-display text-[clamp(24px,2.4vw,34px)] font-bold leading-[1.08] tracking-[-0.02em] transition-colors group-hover:text-[#C84B24]">
-                    <Link href={`/fleet/${car.slug}`}>{car.name}</Link>
+                    <Link
+                      href={`/fleet/${car.slug}`}
+                      transitionTypes={['nav-forward']}
+                    >
+                      {car.name}
+                    </Link>
                   </h3>
 
                   <p className="relative mt-1.5 text-[14px] leading-[1.5] text-[#5C5951]">
@@ -256,6 +269,7 @@ export default function FleetCatalog({ onReserve }: FleetCatalogProps) {
                     </button>
                     <Link
                       href={`/fleet/${car.slug}`}
+                      transitionTypes={['nav-forward']}
                       className="border-b border-[#5C5951]/45 pb-0.5 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#5C5951] transition-colors hover:border-[#C84B24] hover:text-[#C84B24]"
                     >
                       View Specs

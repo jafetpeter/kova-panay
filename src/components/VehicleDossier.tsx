@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { ViewTransition, useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   calculateRentalPricing,
@@ -116,16 +116,21 @@ export default function VehicleDossier({ vehicleId }: VehicleDossierProps) {
       </a>
       <div className="film-grain" aria-hidden="true" />
 
-      <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between border-b border-[var(--rule)] bg-[#EAE6DE] px-[clamp(18px,4vw,52px)] py-[15px] text-[#151513]">
+      <header
+        className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between border-b border-[var(--rule)] bg-[#EAE6DE] px-[clamp(18px,4vw,52px)] py-[15px] text-[#151513]"
+        style={{ viewTransitionName: 'site-header' }}
+      >
         <div className="flex items-center gap-5">
           <Link
             href="/"
+            transitionTypes={['nav-back']}
             className="font-display text-[19px] font-bold uppercase tracking-[0.14em]"
           >
             KOVA<span className="text-[#C84B24]">.</span>
           </Link>
           <Link
             href="/#fleet"
+            transitionTypes={['nav-back']}
             className="hidden border-l border-[var(--rule)] pl-5 text-[11.5px] font-bold uppercase tracking-[0.1em] text-[#5C5951] transition-colors hover:text-[#C84B24] sm:inline-block"
           >
             ← All {FLEET.length} Vehicles
@@ -164,6 +169,7 @@ export default function VehicleDossier({ vehicleId }: VehicleDossierProps) {
           <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-[var(--rule)] pb-4">
             <Link
               href="/#fleet"
+              transitionTypes={['nav-back']}
               className="text-[11.5px] font-bold uppercase tracking-[0.12em] text-[#5C5951] transition-colors hover:text-[#C84B24] sm:hidden"
             >
               ← Panay Fleet
@@ -230,15 +236,21 @@ export default function VehicleDossier({ vehicleId }: VehicleDossierProps) {
             </div>
 
             <div className="flex flex-col gap-3 lg:col-span-5">
-              <div className="aspect-[16/10] w-full overflow-hidden bg-[#1C1B19]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={car.cabinImage}
-                  alt={`${car.name} Philippine LHD interior cabin`}
-                  decoding="async"
-                  className="block h-full w-full object-cover object-center"
-                />
-              </div>
+              <ViewTransition
+                name={`cabin-${car.slug}`}
+                share="morph"
+                default="none"
+              >
+                <div className="aspect-[16/10] w-full overflow-hidden bg-[#1C1B19]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={car.cabinImage}
+                    alt={`${car.name} Philippine LHD interior cabin`}
+                    decoding="async"
+                    className="block h-full w-full object-cover object-center"
+                  />
+                </div>
+              </ViewTransition>
               <p className="text-[12px] font-semibold uppercase tracking-[0.09em] text-[#5C5951]">
                 {car.cabinCaption}
               </p>
@@ -368,6 +380,7 @@ export default function VehicleDossier({ vehicleId }: VehicleDossierProps) {
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
             <Link
               href={`/fleet/${prevCar.slug}`}
+              transitionTypes={['nav-back']}
               className="group flex flex-col border-t border-[var(--rule)] pt-4"
             >
               <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#5C5951]">
@@ -383,6 +396,7 @@ export default function VehicleDossier({ vehicleId }: VehicleDossierProps) {
 
             <Link
               href={`/fleet/${nextCar.slug}`}
+              transitionTypes={['nav-forward']}
               className="group flex flex-col border-t border-[var(--rule)] pt-4 sm:items-end sm:text-right"
             >
               <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#5C5951]">

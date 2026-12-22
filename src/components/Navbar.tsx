@@ -27,6 +27,7 @@ export default function Navbar({
         backgroundColor: bg,
         color: ink,
         borderBottom: `1px solid ${rule}`,
+        viewTransitionName: 'site-header',
       }}
     >
       <a
