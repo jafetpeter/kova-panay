@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
@@ -44,6 +44,7 @@ export default function KovaShowcase() {
 
   const [introDone, setIntroDone] = useState(false);
   const [isHeroInView, setIsHeroInView] = useState(true);
+  const scrollBarRef = useRef<HTMLDivElement>(null);
 
   const overlayOpen = bookingOpen || savedOpen;
 
@@ -90,19 +91,30 @@ export default function KovaShowcase() {
     return () => window.clearTimeout(id);
   }, [introDone]);
 
-  // Adapt topbar theme & mobile bar strictly to whether the Hero covers viewport top
+  // Adapt topbar theme, mobile bar & whisper-quiet 2px scroll hairline cleanly
   useEffect(() => {
-    const syncHeroVisibility = () => {
+    const syncScrollUI = () => {
       const heroEl = document.getElementById('hero');
-      if (!heroEl) return;
-      setIsHeroInView(heroEl.getBoundingClientRect().bottom > 80);
+      if (heroEl) {
+        setIsHeroInView(heroEl.getBoundingClientRect().bottom > 80);
+      }
+      const bar = scrollBarRef.current;
+      if (bar) {
+        const docHeight =
+          document.documentElement.scrollHeight - window.innerHeight;
+        const progress =
+          docHeight > 0
+            ? Math.max(0, Math.min(1, window.scrollY / docHeight))
+            : 0;
+        bar.style.transform = `scaleX(${progress})`;
+      }
     };
-    syncHeroVisibility();
-    window.addEventListener('scroll', syncHeroVisibility, { passive: true });
-    window.addEventListener('resize', syncHeroVisibility, { passive: true });
+    syncScrollUI();
+    window.addEventListener('scroll', syncScrollUI, { passive: true });
+    window.addEventListener('resize', syncScrollUI, { passive: true });
     return () => {
-      window.removeEventListener('scroll', syncHeroVisibility);
-      window.removeEventListener('resize', syncHeroVisibility);
+      window.removeEventListener('scroll', syncScrollUI);
+      window.removeEventListener('resize', syncScrollUI);
     };
   }, []);
 
@@ -152,6 +164,11 @@ export default function KovaShowcase() {
         Skip to main content
       </a>
       <div className="film-grain" aria-hidden="true" />
+      <div
+        ref={scrollBarRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed top-0 left-0 right-0 z-[60] h-[2px] origin-left scale-x-0 bg-[#C84B24]"
+      />
       <IntroCurtain onComplete={handleIntroComplete} />
 
       <Navbar

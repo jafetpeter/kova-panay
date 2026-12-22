@@ -56,7 +56,9 @@ export default function PanayRouteMap({
 
   const sectionRef = useRef<HTMLElement>(null);
   const activePathRef = useRef<SVGPathElement>(null);
+  const markerRef = useRef<SVGGElement>(null);
   const totalLenRef = useRef<number>(0);
+  const currentFracRef = useRef<number>(0.5);
   const kmRef = useRef<HTMLElement>(null);
   const timeRef = useRef<HTMLElement>(null);
   const fuelRef = useRef<HTMLElement>(null);
@@ -85,6 +87,17 @@ export default function PanayRouteMap({
     }
   };
 
+  const moveMarkerToFraction = (frac: number) => {
+    const activePath = activePathRef.current;
+    const marker = markerRef.current;
+    const totalLen = totalLenRef.current;
+    if (!activePath || !marker || totalLen <= 0) return;
+    const clamped = Math.max(0, Math.min(1, frac));
+    currentFracRef.current = clamped;
+    const pt = activePath.getPointAtLength(clamped * totalLen);
+    marker.setAttribute('transform', `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`);
+  };
+
   // Scroll-drawn curved Panay highway from Iloilo Business Park -> Caticlan
   useEffect(() => {
     const section = sectionRef.current;
@@ -101,11 +114,13 @@ export default function PanayRouteMap({
     if (reducedMotion) {
       activePath.style.strokeDasharray = `${totalLen * 0.5} ${totalLen}`;
       activePath.style.strokeDashoffset = '0';
+      moveMarkerToFraction(0.5);
       return;
     }
 
     activePath.style.strokeDasharray = `${totalLen}`;
     activePath.style.strokeDashoffset = `${totalLen * 0.5}`;
+    moveMarkerToFraction(0.5);
 
     const st = ScrollTrigger.create({
       trigger: section,
@@ -118,6 +133,7 @@ export default function PanayRouteMap({
         const dashOffset = p >= 0.99 ? 0 : totalLen * (1 - p);
         activePath.style.strokeDasharray = `${totalLen + 4}`;
         activePath.style.strokeDashoffset = `${dashOffset}`;
+        moveMarkerToFraction(p);
 
         // Find nearest Panay stop along highway progress
         let nearestIdx = 0;
@@ -165,10 +181,17 @@ export default function PanayRouteMap({
         duration: 0.72,
         ease: 'expo.out',
       });
+
+      const tweenFrac = { f: currentFracRef.current };
+      gsap.to(tweenFrac, {
+        f: targetFrac,
+        duration: 0.72,
+        ease: 'expo.out',
+        onUpdate: () => moveMarkerToFraction(tweenFrac.f),
+      });
     }
 
-    const animObj = { km: targetStop.km };
-    applyMetrics(animObj.km, vehicle.energyPerKm);
+    applyMetrics(targetStop.km, vehicle.energyPerKm);
   };
 
   const handleResumeScroll = () => {
@@ -320,6 +343,21 @@ export default function PanayRouteMap({
                   strokeWidth="3.5"
                   strokeLinecap="round"
                 />
+
+                {/* Active traveler telemetry beacon along Panay highway */}
+                <g ref={markerRef} transform="translate(346, 126)">
+                  <circle
+                    r="11"
+                    fill="#C84B24"
+                    fillOpacity="0.16"
+                  />
+                  <circle
+                    r="4.5"
+                    fill="#EAE6DE"
+                    stroke="#C84B24"
+                    strokeWidth="2.5"
+                  />
+                </g>
               </g>
 
               {/* Tappable & keyboard-focusable hub pins */}

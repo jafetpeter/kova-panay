@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { FLEET, formatPeso } from '@/data/fleet';
@@ -132,12 +133,12 @@ export default function FleetCatalog({ onReserve }: FleetCatalogProps) {
         <p className="max-w-[440px] text-[15px] text-[#5C5951]">
           <span className="md:hidden">
             Swipe through all six vehicles—full exterior and cabin shown cleanly
-            together. Tap any car to reserve.
+            together. Tap Reserve or open any dossier.
           </span>
           <span className="hidden md:inline">
             Every vehicle in Iloilo, Capiz, and Aklan—shown side by side with
-            its full Philippine left-hand-drive cabin. Click any spread to
-            reserve.
+            its full Philippine left-hand-drive cabin. Open a dossier or reserve
+            in one click.
           </span>
         </p>
       </div>
@@ -155,22 +156,14 @@ export default function FleetCatalog({ onReserve }: FleetCatalogProps) {
               ref={(el) => {
                 cardRefs.current[idx] = el;
               }}
-              role="button"
-              tabIndex={0}
-              aria-label={`Reserve ${car.name} for ${formatPeso(car.rate)} per day`}
-              onClick={() => onReserve(car.id)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  onReserve(car.id);
-                }
-              }}
-              className={`group flex w-[86vw] shrink-0 snap-center cursor-pointer flex-col border-t border-[var(--rule)] pt-5 md:grid md:w-full md:grid-cols-12 md:items-center md:gap-12 md:py-[clamp(42px,5vw,68px)] ${
+              className={`group flex w-[86vw] shrink-0 snap-center flex-col border-t border-[var(--rule)] pt-5 md:grid md:w-full md:grid-cols-12 md:items-center md:gap-12 md:py-[clamp(42px,5vw,68px)] ${
                 idx === FLEET.length - 1 ? 'md:border-b' : ''
               }`}
             >
               {/* Exterior Studio Profile (Alternates left/right on desktop for magazine rhythm) */}
-              <div
+              <Link
+                href={`/fleet/${car.slug}`}
+                aria-label={`Inspect ${car.name} dossier`}
                 className={`studio-blend-catalog flex aspect-[16/9] items-center justify-center md:col-span-7 ${
                   isEven ? 'md:order-2 md:pl-4' : 'md:order-1 md:pr-4'
                 } ${
@@ -187,7 +180,7 @@ export default function FleetCatalog({ onReserve }: FleetCatalogProps) {
                   decoding="async"
                   className="transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
                 />
-              </div>
+              </Link>
 
               {/* Interior Cabin + Editorial Specs */}
               <div
@@ -195,24 +188,30 @@ export default function FleetCatalog({ onReserve }: FleetCatalogProps) {
                   isEven ? 'md:order-1' : 'md:order-2'
                 }`}
               >
-                <div
-                  ref={(el) => {
-                    cabinFrameRefs.current[idx] = el;
-                  }}
-                  className="editorial-cabin-frame aspect-[16/10] w-full bg-[#1C1B19]"
+                <Link
+                  href={`/fleet/${car.slug}`}
+                  aria-label={`View ${car.name} interior cabin and specs`}
+                  className="block"
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <div
                     ref={(el) => {
-                      cabinImgRefs.current[idx] = el;
+                      cabinFrameRefs.current[idx] = el;
                     }}
-                    src={car.cabinImage}
-                    alt={`${car.name} interior cabin`}
-                    loading="lazy"
-                    decoding="async"
-                    className="block h-full w-full scale-[1.12] object-cover object-center"
-                  />
-                </div>
+                    className="editorial-cabin-frame aspect-[16/10] w-full bg-[#1C1B19]"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      ref={(el) => {
+                        cabinImgRefs.current[idx] = el;
+                      }}
+                      src={car.cabinImage}
+                      alt={`${car.name} interior cabin`}
+                      loading="lazy"
+                      decoding="async"
+                      className="block h-full w-full scale-[1.12] object-cover object-center"
+                    />
+                  </div>
+                </Link>
 
                 <div className="relative">
                   <span
@@ -235,7 +234,7 @@ export default function FleetCatalog({ onReserve }: FleetCatalogProps) {
                   </div>
 
                   <h3 className="relative mt-1 font-display text-[clamp(24px,2.4vw,34px)] font-bold leading-[1.08] tracking-[-0.02em] transition-colors group-hover:text-[#C84B24]">
-                    {car.name}
+                    <Link href={`/fleet/${car.slug}`}>{car.name}</Link>
                   </h3>
 
                   <p className="relative mt-1.5 text-[14px] leading-[1.5] text-[#5C5951]">
@@ -247,9 +246,21 @@ export default function FleetCatalog({ onReserve }: FleetCatalogProps) {
                     {car.gear} &nbsp;·&nbsp; {car.spec}
                   </p>
 
-                  <span className="relative mt-4 inline-block border-b-[1.5px] border-[#151513] pb-0.5 text-[12px] font-bold uppercase tracking-[0.08em] text-[#151513] transition-colors group-hover:border-[#C84B24] group-hover:text-[#C84B24]">
-                    Reserve Vehicle →
-                  </span>
+                  <div className="relative mt-4 flex flex-wrap items-center gap-5">
+                    <button
+                      type="button"
+                      onClick={() => onReserve(car.id)}
+                      className="cursor-pointer border-b-[1.5px] border-[#151513] pb-0.5 text-[12px] font-bold uppercase tracking-[0.08em] text-[#151513] transition-colors hover:border-[#C84B24] hover:text-[#C84B24]"
+                    >
+                      Reserve Vehicle →
+                    </button>
+                    <Link
+                      href={`/fleet/${car.slug}`}
+                      className="border-b border-[#5C5951]/45 pb-0.5 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#5C5951] transition-colors hover:border-[#C84B24] hover:text-[#C84B24]"
+                    >
+                      View Specs
+                    </Link>
+                  </div>
                 </div>
               </div>
             </article>

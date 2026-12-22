@@ -1,12 +1,28 @@
 'use client';
 
+import { useState } from 'react';
+
 interface ClosingBookendProps {
   onStartReserve: () => void;
 }
 
+const INQUIRY_TEMPLATE =
+  'Hi KOVA Panay! I would like to check vehicle availability in Iloilo / Panay Island.\nDates:\nPickup Hub (Cabatuan Airport / Megaworld / Roxas / Caticlan):\nPreferred Vehicle:';
+
 export default function ClosingBookend({
   onStartReserve,
 }: ClosingBookendProps) {
+  const [copiedNote, setCopiedNote] = useState(false);
+
+  const handleCopyDispatch = async () => {
+    try {
+      await navigator.clipboard.writeText(INQUIRY_TEMPLATE);
+      setCopiedNote(true);
+      window.setTimeout(() => setCopiedNote(false), 3200);
+    } catch {
+      onStartReserve();
+    }
+  };
   return (
     <footer className="bg-[#151513] px-[clamp(18px,4vw,52px)] pt-[clamp(72px,9vw,124px)] pb-10 text-[#EAE6DE]">
       <div className="mx-auto max-w-[1440px]">
@@ -70,8 +86,18 @@ export default function ClosingBookend({
               Iloilo &nbsp;·&nbsp; Roxas City &nbsp;·&nbsp; Capiz &nbsp;·&nbsp;
               Kalibo &nbsp;·&nbsp; Caticlan &nbsp;·&nbsp; All rates in PHP (₱)
             </div>
-            <div className="text-[13px] text-[#EAE6DE]/55">
-              Viber · Messenger · Cabatuan Arrival Desk (6:00 AM – 10:00 PM daily)
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] text-[#EAE6DE]/60">
+              <button
+                type="button"
+                onClick={handleCopyDispatch}
+                className="cursor-pointer border-b border-[#EAE6DE]/35 pb-[1px] text-[#EAE6DE]/85 transition-colors hover:border-[#E05A2B] hover:text-[#E05A2B]"
+              >
+                {copiedNote
+                  ? 'Copied Viber / Messenger Inquiry ✓'
+                  : 'Copy Viber / Messenger Dispatch Note'}
+              </button>
+              <span aria-hidden="true">·</span>
+              <span>Cabatuan Arrival Desk (6:00 AM – 10:00 PM daily)</span>
             </div>
           </div>
           <button
